@@ -101,14 +101,18 @@ def main():
             sys.exit(f"{k}: esito_caso {p['esito_caso']!r} non ammesso in lettura_parole.tsv")
         if per_id.get(k, {}).get("categoria") != "parola_ripetuta":
             sys.exit(f"{k}: in lettura_parole.tsv ma non è una parola ripetuta «probabile»")
-    clausole = leggi(os.path.join(base, "clausole_corrispondenza.tsv"), sep="\t")
-    with open(os.path.join(base, "clausole_corrispondenza.tsv"), encoding="utf-8") as f:
+    percorso_clausole = os.path.join(base, "clausole_corrispondenza.tsv")
+    with open(percorso_clausole, encoding="utf-8") as f:
         ids_clausole = [r["id"] for r in csv.DictReader(f, delimiter="\t")]
-    if len(ids_clausole) != len(clausole):
-        sys.exit("id ripetuti in clausole_corrispondenza.tsv")
-    for k in clausole:
+    doppi = sorted({i for i in ids_clausole if ids_clausole.count(i) > 1})
+    if doppi:
+        sys.exit(f"id ripetuti in clausole_corrispondenza.tsv: {', '.join(doppi)}")
+    clausole = leggi(percorso_clausole, sep="\t")
+    for k, c in clausole.items():
         if per_id.get(k, {}).get("categoria") != "rinvio_a_norma_abrogata":
-            sys.exit(f"{k}: in clausole_corrispondenza.tsv ma non è un rinvio a norma abrogata «probabile»")
+            sys.exit(f"{k}: in clausole_corrispondenza.tsv ma non tra i rinvii a norma abrogata «probabili»")
+        if not c.get("clausola") or c.get("aperto") is None or not c.get("riscontro"):
+            sys.exit(f"{k}: riga incompleta in clausole_corrispondenza.tsv")
     righe = []
     for e in errori:
         t, m, c = testo[e["id"]], mano.get(e["id"]), comma.get(e["id"], {})
@@ -134,6 +138,12 @@ def main():
             "estratto": m["estratto"] if m else (c.get("estratto_comma") or t["estratto"]),
             "motivo": m["motivo"] if m else t["ragione"],
         })
+    # Ogni riga di clausole_corrispondenza.tsv deve decidere la proposta: se un controllo precedente la scavalca
+    # (per esempio una clausola di modifica), la riga non serve e va tolta, non ignorata in silenzio.
+    for r in righe:
+        if r["id"] in clausole and "clausola di corrispondenza" not in r["motivo_proposta"] \
+                and r["proposta"] != "salvato_da_clausola":
+            sys.exit(f"{r['id']}: riga in clausole_corrispondenza.tsv che non decide la proposta ({r['proposta']})")
     with open(os.path.join(base, "verifica.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(righe[0]))
         w.writeheader()

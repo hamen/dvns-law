@@ -16,3 +16,4 @@ https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2007-11
 https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2007-11-06;193~art5!vig=2026-12-08
 https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2007-11-06;193~art6!vig=2026-12-08
 https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2018-05-21;74~art21!vig=2026-12-08
+https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-30;165~art72!vig=2026-12-08
