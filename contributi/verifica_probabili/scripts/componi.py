@@ -58,7 +58,7 @@ def proposta_per(e, esito, norma, comma, mano, parole=None, clausola=None):
             return "probabile", "il rinvio sta in una clausola che modifica la norma citata (domanda 1 del report)"
         if comma.get("esito_comma") in ("altrove", "comma_abrogato", "comma_non_trovato"):
             return "probabile", "frase e rinvio in un comma diverso da quello indicato in dove (domanda 2 del report)"
-        if clausola and clausola["aperto"]:
+        if clausola and clausola["aperto"].strip():
             return "probabile", f"clausola di corrispondenza con una condizione non controllata: {clausola['aperto']}"
         if clausola:
             # METODO.md: un rinvio salvato da una clausola di corrispondenza dell'atto abrogante è superato, non
@@ -111,8 +111,9 @@ def main():
     for k, c in clausole.items():
         if per_id.get(k, {}).get("categoria") != "rinvio_a_norma_abrogata":
             sys.exit(f"{k}: in clausole_corrispondenza.tsv ma non tra i rinvii a norma abrogata «probabili»")
-        if not c.get("clausola") or c.get("aperto") is None or not c.get("riscontro"):
-            sys.exit(f"{k}: riga incompleta in clausole_corrispondenza.tsv")
+        obbligatori = ("clausola", "link_clausola", "estratto", "ambito", "riscontro", "fonte_segnalazione", "lettore")
+        if None in c or c.get("aperto") is None or any(not (c.get(n) or "").strip() for n in obbligatori):
+            sys.exit(f"{k}: riga incompleta o con colonne in più in clausole_corrispondenza.tsv")
     righe = []
     for e in errori:
         t, m, c = testo[e["id"]], mano.get(e["id"]), comma.get(e["id"], {})
