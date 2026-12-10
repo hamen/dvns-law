@@ -12,7 +12,8 @@ esito: la lettura a mano, se c'è; altrimenti verifica.py.
 
 proposta:
 - certo: esito confermato e tutti i controlli che valgono per la categoria passati (vedi proposta_per);
-- salvato_da_clausola: sarebbe «certo», ma l'atto abrogante rinvia alle disposizioni corrispondenti (METODO.md);
+- salvato_da_clausola: sarebbe «certo», ma l'atto abrogante rinvia alle disposizioni corrispondenti (METODO.md) e la clausola
+  non ha condizioni aperte (colonna aperto di clausole_corrispondenza.tsv);
 - superato: esito non_confermato, l'errore registrato non è più nel testo vigente;
 - probabile: tutto il resto; la colonna motivo_proposta dice perché.
 
@@ -57,6 +58,8 @@ def proposta_per(e, esito, norma, comma, mano, parole=None, clausola=None):
             return "probabile", "il rinvio sta in una clausola che modifica la norma citata (domanda 1 del report)"
         if comma.get("esito_comma") in ("altrove", "comma_abrogato", "comma_non_trovato"):
             return "probabile", "frase e rinvio in un comma diverso da quello indicato in dove (domanda 2 del report)"
+        if clausola and clausola["aperto"]:
+            return "probabile", f"clausola di corrispondenza con una condizione non controllata: {clausola['aperto']}"
         if clausola:
             # METODO.md: un rinvio salvato da una clausola di corrispondenza dell'atto abrogante è superato, non
             # rotto. Clausole segnalate in #9 e rilette sulla pagina ufficiale (clausole_corrispondenza.tsv).
