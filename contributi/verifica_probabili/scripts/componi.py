@@ -6,11 +6,13 @@ Ingressi, nella cartella contributi/verifica_probabili/:
 - controlli/comma.csv           (verifica_comma.py: lo stesso confronto sul solo comma indicato)
 - lettura_manuale.tsv           (letture a mano; la colonna clausola_modifica è decisa da chi legge)
 - lettura_parole.tsv            (lettura caso per caso delle parole ripetute confermate)
+- clausole_corrispondenza.tsv   (clausole di corrispondenza dell'atto abrogante, segnalate in #9 e rilette)
 
 esito: la lettura a mano, se c'è; altrimenti verifica.py.
 
 proposta:
 - certo: esito confermato e tutti i controlli che valgono per la categoria passati (vedi proposta_per);
+- salvato_da_clausola: sarebbe «certo», ma l'atto abrogante rinvia alle disposizioni corrispondenti (METODO.md);
 - superato: esito non_confermato, l'errore registrato non è più nel testo vigente;
 - probabile: tutto il resto; la colonna motivo_proposta dice perché.
 
@@ -33,7 +35,7 @@ def leggi(percorso, sep=","):
         return {r["id"]: r for r in csv.DictReader(f, delimiter=sep)}
 
 
-def proposta_per(e, esito, norma, comma, mano, parole=None):
+def proposta_per(e, esito, norma, comma, mano, parole=None, clausola=None):
     """(proposta, motivo_proposta) per un errore."""
     cat = e["categoria"]
     if esito == "non_confermato":
@@ -55,6 +57,10 @@ def proposta_per(e, esito, norma, comma, mano, parole=None):
             return "probabile", "il rinvio sta in una clausola che modifica la norma citata (domanda 1 del report)"
         if comma.get("esito_comma") in ("altrove", "comma_abrogato", "comma_non_trovato"):
             return "probabile", "frase e rinvio in un comma diverso da quello indicato in dove (domanda 2 del report)"
+        if clausola:
+            # METODO.md: un rinvio salvato da una clausola di corrispondenza dell'atto abrogante è superato, non
+            # rotto. Clausole segnalate in #9 e rilette sulla pagina ufficiale (clausole_corrispondenza.tsv).
+            return "salvato_da_clausola", f"l'atto abrogante rinvia alle corrispondenti disposizioni: {clausola['clausola']}"
         return "certo", "frase e rinvio nel testo vigente; nota di abrogazione sulla pagina della norma citata"
     if cat == "parola_ripetuta":
         # CONTRIBUTING.md: le classi a precisione bassa passano a «certo» solo caso per caso. Un confronto di
@@ -92,6 +98,14 @@ def main():
             sys.exit(f"{k}: esito_caso {p['esito_caso']!r} non ammesso in lettura_parole.tsv")
         if per_id.get(k, {}).get("categoria") != "parola_ripetuta":
             sys.exit(f"{k}: in lettura_parole.tsv ma non è una parola ripetuta «probabile»")
+    clausole = leggi(os.path.join(base, "clausole_corrispondenza.tsv"), sep="\t")
+    with open(os.path.join(base, "clausole_corrispondenza.tsv"), encoding="utf-8") as f:
+        ids_clausole = [r["id"] for r in csv.DictReader(f, delimiter="\t")]
+    if len(ids_clausole) != len(clausole):
+        sys.exit("id ripetuti in clausole_corrispondenza.tsv")
+    for k in clausole:
+        if per_id.get(k, {}).get("categoria") != "rinvio_a_norma_abrogata":
+            sys.exit(f"{k}: in clausole_corrispondenza.tsv ma non è un rinvio a norma abrogata «probabile»")
     righe = []
     for e in errori:
         t, m, c = testo[e["id"]], mano.get(e["id"]), comma.get(e["id"], {})
@@ -102,7 +116,7 @@ def main():
         esito = m["esito_manuale"] if m else t["esito"]
         if e["categoria"] == "parola_ripetuta" and esito == "confermato" and e["id"] not in parole:
             sys.exit(f"{e['id']}: parola ripetuta confermata senza riga in lettura_parole.tsv")
-        proposta, motivo_proposta = proposta_per(e, esito, norma.get(e["id"], {}), c, m, parole.get(e["id"]))
+        proposta, motivo_proposta = proposta_per(e, esito, norma.get(e["id"], {}), c, m, parole.get(e["id"]), clausole.get(e["id"]))
         righe.append({
             "id": e["id"], "categoria": e["categoria"], "testo_citante": t["testo_citante"],
             "link_controllato": re.sub(r"\s+", " | ", m["link_controllato"].strip()) if m else t["link_citante"],
@@ -127,7 +141,7 @@ def main():
         conta[k] = conta.get(k, 0) + 1
     for k in sorted(conta):
         print(*k, conta[k], sep="\t")
-    for p in ("certo", "probabile", "superato"):
+    for p in ("certo", "salvato_da_clausola", "probabile", "superato"):
         print(p, sum(r["proposta"] == p for r in righe))
 
 

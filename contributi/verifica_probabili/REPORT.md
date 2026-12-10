@@ -6,7 +6,7 @@ Un esperimento, non un parere legale. È una proposta: `risultati/` e i teoremi 
 
 - 604 errori controllati sul testo vigente all'8 dicembre 2026, il 9 dicembre 2026, da pagine Normattiva `/uri-res/`.
 - Esiti: 586 `confermato`, 11 `non_confermato`, 7 `non_conclusivo`.
-- Proposta: 541 a «certo», 11 «superati» (l'errore registrato non è più nel testo vigente), 52 restano «probabili». La colonna `motivo_proposta` di `verifica.csv` dice perché per ogni riga.
+- Proposta: 466 a «certo», 75 «salvati da clausola» (l'atto abrogante rinvia alle disposizioni corrispondenti, #9), 11 «superati» (l'errore registrato non è più nel testo vigente), 52 restano «probabili». La colonna `motivo_proposta` di `verifica.csv` dice perché per ogni riga.
 - Per 513 dei 515 rinvii a norma abrogata la pagina della norma citata porta la nota di abrogazione con lo stesso atto della `nota_ufficiale`; per i 77 casi in cui la nota è di un comma, la nota sta sul comma citato dal rinvio. Negli altri 2 il rinvio cita tutto l'articolo, ma è soppresso un solo comma.
 
 ## Come è stata fatta la verifica
@@ -23,20 +23,20 @@ Quattro controlli, con gli script in `scripts/`, e una lettura caso per caso:
 
 **Regola per `confermato`.** L'errore registrato è il rinvio (o la parola ripetuta) nella disposizione indicata. È confermato se c'è ancora nella stessa disposizione, anche con parole cambiate o un numero di comma diverso. È `non_confermato` se quella disposizione è abrogata o riscritta senza il rinvio, anche quando lo stesso rinvio compare in un altro comma: quello è un errore diverso, non registrato.
 
-**Richieste.** 846 pagine: 567 dei testi che citano, 236 delle norme citate, 40 per le letture a mano e 3 per i rinvii a disposizione inesistente. Tutte il 9 dicembre 2026, ognuna una sola volta, poi lette dalla cache. Nel registro della cache locale (`indice.tsv`, non incluso: è fuori dal repository) l'intervallo più breve tra due di queste richieste è di 8 secondi (una volta); tutti gli altri sono di 10 secondi o più. Solo `/uri-res/`, che `robots.txt` permette; nessuna pagina di ricerca.
+**Richieste.** 846 pagine: 567 dei testi che citano, 236 delle norme citate, 40 per le letture a mano e 3 per i rinvii a disposizione inesistente. Tutte il 9 dicembre 2026, ognuna una sola volta, poi lette dalla cache. Nel registro della cache locale (`indice.tsv`, non incluso: è fuori dal repository) l'intervallo più breve tra due di queste richieste è di 8 secondi (una volta); tutti gli altri sono di 10 secondi o più. Per le clausole di corrispondenza, 17 pagine (`controlli/url_clausole.txt`): 2 erano già in cache, 15 lette il 10 dicembre 2026, a 10 secondi o più l'una dall'altra. Solo `/uri-res/`, che `robots.txt` permette; nessuna pagina di ricerca.
 
-**Chi.** I controlli 1-3 sono script. Le 46 letture a mano di `lettura_manuale.tsv` sono di Claude: 39 di un'istanza separata (una, E00343, con esito rivisto da me), 7 mie. Le 56 letture caso per caso di `lettura_parole.tsv` sono mie. La colonna `lettore` lo dice per ogni riga. Anche questo è un modello: per questo ogni riga a mano ha estratto e link.
+**Chi.** I controlli 1-3 sono script. Le 46 letture a mano di `lettura_manuale.tsv` sono di Claude: 39 di un'istanza separata (una, E00343, con esito rivisto da me), 7 mie. Le 56 letture caso per caso di `lettura_parole.tsv` e le 75 righe di `clausole_corrispondenza.tsv` sono mie. La colonna `lettore` lo dice per ogni riga. Anche questo è un modello: per questo ogni riga a mano ha estratto e link.
 
 ## Risultati
 
-| Categoria | Errori | `confermato` | `non_confermato` | `non_conclusivo` | «certo» | «probabile» | «superato» |
-|---|---|---|---|---|---|---|---|
-| `rinvio_a_norma_abrogata` | 515 | 501 | 11 | 3 | 493 | 11 | 11 |
-| `parola_ripetuta` | 60 | 56 | 0 | 4 | 46 | 14 | 0 |
-| `termine_scaduto_alla_pubblicazione` | 17 | 17 | 0 | 0 | 0 | 17 | 0 |
-| `rinvio_che_si_rompera_il_2027` | 9 | 9 | 0 | 0 | 0 | 9 | 0 |
-| `rinvio_a_disposizione_inesistente` | 3 | 3 | 0 | 0 | 2 | 1 | 0 |
-| Totale | 604 | 586 | 11 | 7 | 541 | 52 | 11 |
+| Categoria | Errori | `confermato` | `non_confermato` | `non_conclusivo` | «certo» | «salvato da clausola» | «probabile» | «superato» |
+|---|---|---|---|---|---|---|---|---|
+| `rinvio_a_norma_abrogata` | 515 | 501 | 11 | 3 | 418 | 75 | 11 | 11 |
+| `parola_ripetuta` | 60 | 56 | 0 | 4 | 46 | 0 | 14 | 0 |
+| `termine_scaduto_alla_pubblicazione` | 17 | 17 | 0 | 0 | 0 | 0 | 17 | 0 |
+| `rinvio_che_si_rompera_il_2027` | 9 | 9 | 0 | 0 | 0 | 0 | 9 | 0 |
+| `rinvio_a_disposizione_inesistente` | 3 | 3 | 0 | 0 | 2 | 0 | 1 | 0 |
+| Totale | 604 | 586 | 11 | 7 | 466 | 75 | 52 | 11 |
 
 **Perché 52 restano «probabili».**
 - 10 parole ripetute che la lettura caso per caso non conferma come refuso nel testo normativo (sotto).
@@ -56,6 +56,13 @@ Quattro controlli, con gli script in `scripts/`, e una lettura caso per caso:
 - 3 `ocr`: la correzione cambia una lettera, non toglie una parola. «la la parte» è con ogni probabilità «la Ia parte», cioè la prima parte (E00855); «in in contributo» e «un un elenco» sono con ogni probabilità «in un contributo» (E00829) e «in un elenco» (E00903).
 
 Le righe non `refuso_nel_testo` restano «probabili» e non diventano «superate»: la parola ripetuta è nel testo vigente, ma non è (o non è di sicuro) l'errore che la classe descrive. Toglierle dai risultati è una scelta di chi tiene il repository.
+
+**Salvati da una clausola di corrispondenza (75).** `METODO.md` conta un rinvio «salvato da una clausola» come superato, non rotto, ma la regola (`scripts/classify_storico.py`, `scripts/reg_classify.py`) non è applicata al blocco statale in vigore. #9 ha trovato le clausole; per i 75 rinvii che qui erano «certi» le ho rilette sulla pagina ufficiale e ho controllato che la norma citata sia tra quelle a cui la clausola si applica. `clausole_corrispondenza.tsv` riporta per ogni rinvio la clausola, il link, l'estratto e su cosa poggia l'ambito:
+- `elenco_art_274`, `elenco_commi_8_9`, `elenco_art_3`: la norma citata è nell'elenco di disposizioni abrogate a cui la clausola rinvia (d.lgs. 267/2000, 16; d.P.R. 322/1998, 15; d.lgs. 193/2007, 2);
+- `atto_nominato`, `articoli_nominati`, `articolo_nominato`: la clausola nomina l'atto o gli articoli citati (d.lgs. 165/2001, 1; d.lgs. 28/2010, 5; d.P.R. 126/2003, 1);
+- `nota_ufficiale`: la clausola copre le disposizioni abrogate da quell'atto, e la nota ufficiale sulla norma citata dice che è abrogata da quell'atto (d.lgs. 101/2018, 30; d.lgs. 74/2018, 3; d.lgs. 81/2008, 1; d.lgs. 219/2006, 1).
+
+Non è controllato, rinvio per rinvio, se una disposizione corrispondente esiste davvero (#9 cita `E00399`, che qui non c'è: è già «certo» nella v1).
 
 **Superati (11).**
 - In 9 casi il comma che citava è abrogato: E00183, E00246, E00352, E00438, E00465, E00524, E00736; in E00756 e E00757 tutto l'articolo che citava.
@@ -96,6 +103,7 @@ Le altre 225 righe confermate hanno solo il controllo sull'articolo: 199 hanno s
 - `verifica.csv`: una riga per ognuno dei 604 errori, con esito, proposta e motivo.
 - `lettura_manuale.tsv`: le 46 letture a mano.
 - `lettura_parole.tsv`: la lettura caso per caso delle 56 parole ripetute confermate.
+- `clausole_corrispondenza.tsv`: le 75 clausole di corrispondenza rilette (#9).
 - `controlli/`: le uscite dei tre controlli automatici e l'elenco delle pagine lette a mano.
 - `scripts/`: `elenca_url.py`, `scarica.py` (download lento con cache), `verifica.py`, `verifica_bersagli.py`, `verifica_comma.py`, `componi.py`.
 
@@ -106,6 +114,7 @@ python3 $S/elenca_url.py . /tmp
 DVNS_RITARDO=10 python3 $S/scarica.py /tmp/url_testi_citanti.txt
 DVNS_RITARDO=20 python3 $S/scarica.py /tmp/url_norme_citate.txt
 DVNS_RITARDO=20 python3 $S/scarica.py $C/url_lettura_manuale.txt
+DVNS_RITARDO=10 python3 $S/scarica.py $C/url_clausole.txt
 python3 $S/verifica.py . $C/testo_citante.csv
 python3 $S/verifica_bersagli.py . $C/norma_citata.csv
 python3 $S/verifica_comma.py . $C/testo_citante.csv $C/comma.csv
